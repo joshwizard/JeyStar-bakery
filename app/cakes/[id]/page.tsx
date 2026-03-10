@@ -1,40 +1,32 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+"use client";
+
+import { useParams } from "next/navigation";
 
 import { CakeDetailsView } from "@/components/cakes/CakeDetailsView";
-import { cakes } from "@/data/cakes";
+import { useCakes } from "@/hooks/use-cakes";
 
-type CakeDetailsPageProps = {
-  params: Promise<{ id: string }>;
-};
-
-export async function generateStaticParams() {
-  return cakes.map((cake) => ({ id: cake.id }));
-}
-
-export async function generateMetadata({
-  params,
-}: CakeDetailsPageProps): Promise<Metadata> {
-  const { id } = await params;
+export default function CakeDetailsPage() {
+  const params = useParams<{ id: string }>();
+  const { cakes, loading } = useCakes();
+  const id = params?.id;
   const cake = cakes.find((item) => item.id === id);
-  if (!cake) {
-    return { title: "Cake Not Found" };
+
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-16 text-center md:px-8">
+        <p className="text-sm text-[hsl(var(--foreground)/0.8)]">Loading cake...</p>
+      </div>
+    );
   }
 
-  return {
-    title: `${cake.name} in Nairobi`,
-    description: `${cake.description} Order ${cake.name} with delivery across Nairobi.`,
-  };
-}
-
-export default async function CakeDetailsPage({
-  params,
-}: CakeDetailsPageProps) {
-  const { id } = await params;
-  const cake = cakes.find((item) => item.id === id);
-
   if (!cake) {
-    notFound();
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-16 text-center md:px-8">
+        <h1 className="font-serif text-3xl text-[hsl(var(--foreground))]">
+          Cake not found
+        </h1>
+      </div>
+    );
   }
 
   return <CakeDetailsView cake={cake} />;

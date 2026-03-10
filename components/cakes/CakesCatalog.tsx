@@ -2,17 +2,25 @@
 
 import { useMemo, useState } from "react";
 
-import { cakes, cakeCategories } from "@/data/cakes";
+import { cakeCategories } from "@/data/cakes";
 import { CakeCard } from "@/components/cakes/CakeCard";
 import { Input } from "@/components/ui/Input";
 import { SectionContainer } from "@/components/ui/SectionContainer";
+import { useCakes } from "@/hooks/use-cakes";
 
 type SortOption = "low-high" | "high-low";
 
 export function CakesCatalog() {
+  const { cakes } = useCakes();
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("low-high");
+
+  const availableCategories = useMemo(() => {
+    const categories = new Set<string>(cakeCategories);
+    cakes.forEach((cake) => categories.add(cake.category));
+    return ["All", ...categories];
+  }, [cakes]);
 
   const filteredCakes = useMemo(() => {
     const queryValue = query.toLowerCase().trim();
@@ -34,7 +42,7 @@ export function CakesCatalog() {
       });
 
     return result;
-  }, [activeCategory, query, sortBy]);
+  }, [activeCategory, cakes, query, sortBy]);
 
   return (
     <SectionContainer className="space-y-8">
@@ -73,7 +81,7 @@ export function CakesCatalog() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {["All", ...cakeCategories].map((category) => (
+        {availableCategories.map((category) => (
           <button
             key={category}
             type="button"

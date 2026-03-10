@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import type { Cake, CakeSize } from "@/types/cake";
-import { cakes } from "@/data/cakes";
 import { Button } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { PriceTag } from "@/components/ui/PriceTag";
@@ -13,6 +12,7 @@ import { RatingStars } from "@/components/ui/RatingStars";
 import { useCartStore } from "@/store/cart-store";
 import { CakeCard } from "@/components/cakes/CakeCard";
 import { SectionContainer } from "@/components/ui/SectionContainer";
+import { useCakes } from "@/hooks/use-cakes";
 
 type CakeDetailsViewProps = {
   cake: Cake;
@@ -20,6 +20,7 @@ type CakeDetailsViewProps = {
 
 export function CakeDetailsView({ cake }: CakeDetailsViewProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const { cakes } = useCakes();
 
   const [activeImage, setActiveImage] = useState(cake.gallery[0] ?? cake.image);
   const [selectedFlavor, setSelectedFlavor] = useState(cake.flavors[0]);

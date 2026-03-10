@@ -1,0 +1,21 @@
+{
+  "users": [
+    {
+      "id": "464f668d-fc15-4649-af0c-dd18cf7b2e16",
+      "name": "Admin",
+      "email": "admin@jeystarbakery.com",
+      "passwordHash": "a69d932330c5c02f4ce7be0c0cb704483b6da3646b00e1d5164ef5e39a51fef91035dadc38cfd938c9a6c04d3f195fbefd79b57edce9055dcc816c765e630b14",
+      "role": "admin",
+      "createdAt": "2026-03-10T21:48:21.518Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "c4256f18-8215-4ca1-8f61-4862e32014b3",
+      "userId": "464f668d-fc15-4649-af0c-dd18cf7b2e16",
+      "createdAt": "2026-03-10T21:48:45.462Z"
+    }
+  ],
+  "customCakes": [],
+  "orders": []
+}

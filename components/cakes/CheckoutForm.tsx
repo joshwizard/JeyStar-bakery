@@ -1,16 +1,23 @@
 "use client";
 
-import { useMemo } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 
+import { getApiUrl } from "@/lib/api-client";
 import { Input } from "@/components/ui/Input";
 import { formatCurrency } from "@/lib/format";
 import { useCartStore } from "@/store/cart-store";
 import { siteConfig } from "@/lib/constants";
+import { useAuthStore } from "@/store/auth-store";
 
 const deliveryFee = 500;
 
 export function CheckoutForm() {
   const items = useCartStore((state) => state.items);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const currentUser = useAuthStore((state) => state.currentUser);
+  const token = useAuthStore((state) => state.token);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const subtotal = useMemo(
     () =>
       items.reduce((total, item) => total + item.size.price * item.quantity, 0),
@@ -18,12 +25,82 @@ export function CheckoutForm() {
   );
   const total = subtotal + (items.length ? deliveryFee : 0);
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      return;
+    }
+
+    if (!items.length) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const firstName = String(formData.get("firstName") || "").trim();
+    const lastName = String(formData.get("lastName") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const deliveryDate = String(formData.get("deliveryDate") || "").trim();
+    const location = String(formData.get("location") || "").trim();
+    const instructions = String(formData.get("instructions") || "").trim();
+
+    if (!firstName || !lastName || !phone || !deliveryDate || !location) {
+      return;
+    }
+
+    const response = await fetch(getApiUrl("/orders"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        customerName: `${firstName} ${lastName}`.trim(),
+        phone,
+        deliveryDate,
+        location,
+        instructions,
+        items,
+        subtotal,
+        deliveryFee: items.length ? deliveryFee : 0,
+        total,
+      }),
+    });
+
+    const data = (await response.json()) as { message?: string };
+    if (!response.ok) {
+      setFeedback(data.message ?? "Failed to place order.");
+      return;
+    }
+
+    setFeedback("Order placed successfully.");
+    clearCart();
+    event.currentTarget.reset();
+  };
+
   return (
     <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-      <form className="space-y-5 rounded-2xl border border-[hsl(var(--foreground)/0.15)] bg-[hsl(var(--secondary))] p-5">
+      <form
+        className="space-y-5 rounded-2xl border border-[hsl(var(--foreground)/0.15)] bg-[hsl(var(--secondary))] p-5"
+        onSubmit={handleSubmit}
+      >
         <h1 className="font-serif text-3xl text-[hsl(var(--foreground))]">
           Checkout
         </h1>
+        {!currentUser ? (
+          <div className="rounded-xl border border-[hsl(var(--accent)/0.5)] bg-[hsl(var(--blush))] p-3 text-sm text-[hsl(var(--foreground))]">
+            Please{" "}
+            <Link href="/login" className="font-semibold underline">
+              login with your email
+            </Link>{" "}
+            to place an order.
+          </div>
+        ) : null}
+        {feedback ? (
+          <p className="rounded-xl border border-[hsl(var(--foreground)/0.2)] bg-white px-3 py-2 text-sm text-[hsl(var(--foreground)/0.8)]">
+            {feedback}
+          </p>
+        ) : null}
 
         <div className="grid gap-4 md:grid-cols-2">
           <Input id="firstName" label="First name" name="firstName" required />
@@ -40,6 +117,8 @@ export function CheckoutForm() {
             label="Email Address"
             name="email"
             type="email"
+            value={currentUser?.email ?? ""}
+            readOnly
             required
           />
         </div>
@@ -87,6 +166,7 @@ export function CheckoutForm() {
             <input
               type="radio"
               name="payment"
+              value="M-Pesa"
               defaultChecked
               className="accent-[hsl(var(--primary))]"
             />
@@ -96,6 +176,7 @@ export function CheckoutForm() {
 
         <button
           type="submit"
+          disabled={!currentUser || items.length === 0}
           className="glow-button w-full rounded-2xl bg-[hsl(var(--primary))] px-5 py-3 font-semibold text-[hsl(var(--foreground))] transition hover:brightness-105"
         >
           Place Order

@@ -4,6 +4,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
 import { siteConfig } from "@/lib/constants";
 
 import "./globals.css";
@@ -46,6 +47,7 @@ export default function RootLayout({
         className={`${inter.variable} ${playfairDisplay.variable} min-h-screen antialiased`}
       >
         <ThemeProvider>
+          <AuthBootstrap />
           <Navbar />
           <main>{children}</main>
           <Footer />

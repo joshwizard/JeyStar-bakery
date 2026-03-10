@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { useCartStore } from "@/store/cart-store";
 import { useTheme } from "@/components/layout/ThemeProvider";
+import { useAuthStore } from "@/store/auth-store";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -15,10 +16,11 @@ const navLinks = [
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const currentUser = useAuthStore((state) => state.currentUser);
+  const logout = useAuthStore((state) => state.logout);
   const itemCount = useCartStore((state) =>
     state.items.reduce((total, item) => total + item.quantity, 0),
   );
-
   const links = useMemo(
     () =>
       navLinks.map((link) => (
@@ -68,6 +70,39 @@ export function Navbar() {
               {itemCount}
             </span>
           </Link>
+          {currentUser ? (
+            <>
+              {currentUser.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="rounded-2xl border border-[hsl(var(--foreground)/0.2)] bg-white px-3 py-2 text-sm font-semibold text-[hsl(var(--foreground))]"
+                >
+                  Admin
+                </Link>
+              ) : (
+                <Link
+                  href="/orders"
+                  className="rounded-2xl border border-[hsl(var(--foreground)/0.2)] bg-white px-3 py-2 text-sm font-semibold text-[hsl(var(--foreground))]"
+                >
+                  My Orders
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="rounded-2xl border border-[hsl(var(--foreground)/0.2)] bg-white px-3 py-2 text-sm font-semibold text-[hsl(var(--foreground))]"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-2xl border border-[hsl(var(--foreground)/0.2)] bg-white px-3 py-2 text-sm font-semibold text-[hsl(var(--foreground))]"
+            >
+              Login
+            </Link>
+          )}
 
           <button
             type="button"
@@ -90,6 +125,22 @@ export function Navbar() {
           >
             Checkout
           </Link>
+          <Link
+            href={currentUser?.role === "admin" ? "/admin" : "/login"}
+            className="text-sm font-medium text-[hsl(var(--foreground))]"
+            onClick={() => setMenuOpen(false)}
+          >
+            {currentUser ? (currentUser.role === "admin" ? "Admin" : "Account") : "Login"}
+          </Link>
+          {currentUser && currentUser.role !== "admin" ? (
+            <Link
+              href="/orders"
+              className="text-sm font-medium text-[hsl(var(--foreground))]"
+              onClick={() => setMenuOpen(false)}
+            >
+              My Orders
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </header>
